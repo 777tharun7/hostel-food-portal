@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HostelMate — Smart Meal & Leave Management System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="logo-badge">🥣</div>
+      <h1>HostelMate</h1>
+      <p>Reduce Food Wastage • Simplify Leave Approvals • Keep Parents Informed</p>
+    </div>
+
+    <form onsubmit="event.preventDefault(); login();">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="email" class="form-control" placeholder="student@example.com" required>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+      </div>
+
+      <button type="submit" class="btn-primary-full">Log In to Dashboard</button>
+      
+      <div id="msg" style="margin-top: 12px; text-align: center; font-size: 13px;"></div>
+    </form>
+
+    <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border-color); text-align: center; font-size: 13px; color: var(--text-muted);">
+      Don't have an account? <a href="register.html" style="color: var(--student-primary); font-weight: 600;">Register Here</a>
+    </div>
+
+    <div style="margin-top: 20px; background: #f8fafc; padding: 12px; border-radius: 8px; font-size: 11px; color: var(--text-muted); line-height: 1.6;">
+      <strong>Demo Credentials:</strong><br>
+      • <strong>Student:</strong> student@example.com / password123<br>
+      • <strong>Parent:</strong> parent@example.com / password123<br>
+      • <strong>Warden:</strong> warden@example.com / password123
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    const user = getUser();
+    if (user && getToken()) {
+      window.location.href = `/${user.role}.html`;
+    }
+
+    async function login() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+      try {
+        const data = await api('/auth/login', { method: 'POST', body: { email, password } });
+        setSession(data.token, data.user);
+        window.location.href = `/${data.user.role}.html`;
+      } catch (err) {
+        msg.style.color = '#ef4444';
+        msg.textContent = err.message;
+      }
+    }
+  </script>
+</body>
+</html>

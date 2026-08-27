@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parent Dashboard — HostelMate</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="parent-portal">
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="brand-icon">👨‍👩‍👧</div>
+        <div>
+          <div class="brand-title">HostelMate</div>
+          <div class="brand-subtitle">Parent Portal</div>
+        </div>
+        <span class="role-badge parent">Parent</span>
+      </div>
+
+      <nav class="nav-menu">
+        <a class="nav-item active" onclick="switchTab('tab-dashboard')">
+          <span>📊</span> Dashboard
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-children')">
+          <span>👦</span> My Children
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-leaves')">
+          <span>📝</span> Leave Requests <span class="badge-count" id="pending-count-badge" style="display:none;">0</span>
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-fees')">
+          <span>💳</span> Fees & Payments
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-notices')">
+          <span>📢</span> Notices
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar" id="user-avatar-initials">RK</div>
+          <div class="user-info">
+            <div class="name" id="sidebar-user-name">Parent</div>
+            <div class="role-desc">Parent Account</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- MAIN BODY -->
+    <main class="main-wrapper">
+      <header class="top-header">
+        <div class="header-greeting">
+          <h2>Welcome, <span id="header-user-name">Mr. Rajesh</span> 👋</h2>
+          <p id="header-user-sub">Stay updated with your child's meals, attendance, fees & leave requests</p>
+        </div>
+        <div class="header-actions">
+          <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleDarkTheme()">🌙 Dark Mode</button>
+
+          <div style="position: relative;">
+            <button class="notif-bell-btn" onclick="toggleNotifDropdown()">
+              🔔
+              <span class="notif-badge" id="header-notif-badge" style="display:none;">0</span>
+            </button>
+
+            <div class="notif-dropdown" id="notif-dropdown">
+              <div class="notif-header">
+                <span>Notifications</span>
+                <span class="muted" style="font-size:11px; cursor:pointer;" onclick="toggleNotifDropdown()">Close</span>
+              </div>
+              <div class="notif-list" id="notif-dropdown-list">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="date-pill" id="current-date-pill">Today</div>
+        </div>
+      </header>
+
+      <div class="content-body">
+        
+        <!-- DASHBOARD TAB -->
+        <div id="tab-dashboard" class="tab-panel">
+          
+          <!-- CHILD SELECTOR & SUMMARY METRICS -->
+          <div class="grid-3">
+            <div class="metric-card" style="border-left: 4px solid var(--parent-primary);">
+              <div class="user-avatar" style="width:44px; height:44px; font-size:16px; background:var(--parent-primary);" id="child-card-avatar">AK</div>
+              <div class="metric-data">
+                <div class="value" style="font-size: 16px;" id="child-card-name">Arjun Kumar</div>
+                <div class="label" id="child-card-room">Room A-205 • B.Tech - CSE</div>
+              </div>
+            </div>
+
+            <div class="metric-card" style="cursor:pointer;" onclick="openModal('modal-parent-pay')">
+              <div class="metric-icon rose">💳</div>
+              <div class="metric-data">
+                <div class="value" id="child-fees-val">₹ 12,500</div>
+                <div class="label">Fees Due (Pay Online)</div>
+                <div class="sub-label" id="child-fees-date">Due on 10 Sep 2026</div>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon emerald">📅</div>
+              <div class="metric-data">
+                <div class="value" id="child-attendance-val">92.5%</div>
+                <div class="label">Attendance This Month</div>
+                <div class="sub-label">Good Record</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2-1">
+            <!-- LEFT COLUMN: MEAL STATUS & LEAVE REQUESTS -->
+            <div>
+              <!-- TODAY'S MEAL STATUS -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>Today's Meal Status</h3>
+                  <span class="muted" style="font-size: 13px;" id="today-date-text">27 May 2026</span>
+                </div>
+                <div class="grid-3" id="parent-meal-status-grid">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+
+              <!-- LEAVE REQUESTS AWAITING APPROVAL -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>Outing & Leave Requests Awaiting Your Approval</h3>
+                  <a class="link-action" onclick="switchTab('tab-leaves')">View All</a>
+                </div>
+                <div id="parent-pending-leaves-container">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: RECENT ACTIVITY -->
+            <div>
+              <div class="card">
+                <div class="card-header">
+                  <h3>Recent Activity</h3>
+                </div>
+                <div class="timeline" id="parent-activity-timeline">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- MY CHILDREN TAB -->
+        <div id="tab-children" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Linked Children Roster</h3>
+            </div>
+            <div id="children-roster-container">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- LEAVE REQUESTS TAB -->
+        <div id="tab-leaves" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Leave Request Queue</h3>
+            </div>
+            <div id="full-pending-leaves-container">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- FEES & PAYMENTS TAB -->
+        <div id="tab-fees" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Fees & Online Payment Portal</h3>
+              <button class="btn-action approve" onclick="openModal('modal-parent-pay')">Pay Child Fees</button>
+            </div>
+            <div id="fees-details-container">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- NOTICES TAB -->
+        <div id="tab-notices" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Hostel Notices & Alerts</h3>
+            </div>
+            <div id="parent-notices-container">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ONLINE FEE PAYMENT MODAL FOR PARENT -->
+  <div class="modal-overlay" id="modal-parent-pay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Pay Student Fees Online</h3>
+        <button class="btn-close" onclick="closeModal('modal-parent-pay')">&times;</button>
+      </div>
+      <form onsubmit="event.preventDefault(); submitParentFeePayment();">
+        <div class="form-group">
+          <label>Student Name</label>
+          <input type="text" class="form-control" value="Arjun Kumar (Room A-205)" readonly>
+        </div>
+
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="parent-pay-method" class="form-control">
+            <option value="UPI (Google Pay / PhonePe / Paytm)">UPI (Google Pay / PhonePe / Paytm)</option>
+            <option value="Credit / Debit Card">Credit / Debit Card</option>
+            <option value="Net Banking">Net Banking</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Enter Payment Amount (₹)</label>
+          <input type="number" id="parent-pay-amount" class="form-control" value="12500" required>
+        </div>
+
+        <button type="submit" class="btn-primary-full" style="background: var(--parent-primary);">Pay Fee Now</button>
+        <div id="parent-pay-msg" style="margin-top: 10px; font-size: 13px; text-align: center;"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    let activeChildId = null;
+
+    const user = requireRoleOrRedirect('parent');
+    if (user) {
+      document.getElementById('header-user-name').textContent = user.name;
+      document.getElementById('sidebar-user-name').textContent = user.name;
+      document.getElementById('user-avatar-initials').textContent = user.name.split(' ').map(n=>n[0]).join('');
+      document.getElementById('current-date-pill').textContent = formatDateFormatted(todayStr());
+
+      initParentDashboard();
+    }
+
+    async function initParentDashboard() {
+      await loadHeaderNotifications();
+      await loadParentData();
+      await loadPendingLeaves();
+      await loadNotices();
+    }
+
+    async function loadParentData() {
+      try {
+        const data = await api('/parent/children');
+        const container = document.getElementById('children-roster-container');
+        container.innerHTML = '';
+
+        if (!data.children || data.children.length === 0) {
+          container.innerHTML = '<p class="muted">No children currently linked. Ask your child to add your email during registration.</p>';
+          return;
+        }
+
+        const primaryChild = data.children[0];
+        activeChildId = primaryChild.id;
+
+        document.getElementById('child-card-name').textContent = primaryChild.name;
+        document.getElementById('child-card-room').textContent = `Room ${primaryChild.room_no} • ${primaryChild.branch}`;
+        document.getElementById('child-card-avatar').textContent = primaryChild.name.split(' ').map(n=>n[0]).join('');
+        document.getElementById('child-fees-val').textContent = `₹ ${primaryChild.fees_amount_due.toLocaleString()}`;
+        document.getElementById('child-attendance-val').textContent = `${primaryChild.attendance_percent}%`;
+
+        // Render Today's Meal Status
+        const mealGrid = document.getElementById('parent-meal-status-grid');
+        mealGrid.innerHTML = '';
+
+        const icons = { tiffin: '🥣', lunch: '🥗', dinner: '🥘' };
+        const titles = { tiffin: 'Tiffin (Breakfast)', lunch: 'Lunch', dinner: 'Dinner' };
+
+        ['tiffin', 'lunch', 'dinner'].forEach(mt => {
+          const mealObj = primaryChild.today_meals[mt] || { will_eat: 1, status: 'Taken' };
+          const isTaken = mealObj.status === 'Taken';
+          const isOptedOut = mealObj.will_eat === 0;
+
+          const cardHtml = `
+            <div class="meal-card ${isTaken ? 'opted-in' : (isOptedOut ? 'opted-out' : '')}">
+              <div class="meal-icon">${icons[mt]}</div>
+              <div class="meal-title">${titles[mt]}</div>
+              <div style="margin-top: 10px;">
+                <span class="status-badge-pill ${isTaken ? 'in' : (isOptedOut ? 'out' : 'pending')}">
+                  ${isTaken ? '✓ Taken' : (isOptedOut ? '✕ Opted Out' : 'Pending')}
+                </span>
+              </div>
+            </div>
+          `;
+          mealGrid.insertAdjacentHTML('beforeend', cardHtml);
+        });
+
+        // Render Recent Activity Timeline
+        const timeline = document.getElementById('parent-activity-timeline');
+        timeline.innerHTML = '';
+
+        if (!primaryChild.recent_activity || primaryChild.recent_activity.length === 0) {
+          timeline.innerHTML = '<p class="muted">No recent activity logged.</p>';
+        } else {
+          primaryChild.recent_activity.forEach(act => {
+            const html = `
+              <div class="timeline-item">
+                <div class="timeline-icon">${act.type === 'meal' ? '🥣' : (act.type === 'payment' ? '💳' : '📝')}</div>
+                <div class="timeline-content">
+                  <div class="desc">${act.description}</div>
+                  <div class="time">${formatDateFormatted(act.created_at)}</div>
+                </div>
+              </div>
+            `;
+            timeline.insertAdjacentHTML('beforeend', html);
+          });
+        }
+
+        // Render Children Roster
+        data.children.forEach(c => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="student-info-cell">
+              <div class="avatar">${c.name.substring(0, 2).toUpperCase()}</div>
+              <div class="details">
+                <div class="name">${c.name}</div>
+                <div class="sub">Room ${c.room_no} • ${c.branch} (${c.year}) • Roll: ${c.roll_no}</div>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+        // Render Fees Tab Details
+        const feesContainer = document.getElementById('fees-details-container');
+        feesContainer.innerHTML = `
+          <div class="grid-2">
+            <div class="metric-card">
+              <div class="metric-icon emerald">💳</div>
+              <div class="metric-data">
+                <div class="value">₹ ${primaryChild.fees_amount_due > 0 ? primaryChild.fees_amount_due.toLocaleString() : 0}</div>
+                <div class="label">Pending Term 2 Fees</div>
+                <div class="sub-label">Due Date: ${primaryChild.fees_due_date || '10 Sep 2026'}</div>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-icon blue">📜</div>
+              <div class="metric-data">
+                <div class="value">${primaryChild.fees_status.toUpperCase()}</div>
+                <div class="label">Status Code</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+      } catch (err) {
+        console.error('Error loading parent data:', err);
+      }
+    }
+
+    async function submitParentFeePayment() {
+      const amount = parseFloat(document.getElementById('parent-pay-amount').value);
+      const payment_method = document.getElementById('parent-pay-method').value;
+      const msg = document.getElementById('parent-pay-msg');
+
+      try {
+        const res = await api('/payments/pay', {
+          method: 'POST',
+          body: { student_id: activeChildId, amount, payment_method }
+        });
+        msg.style.color = '#10b981';
+        msg.textContent = `✓ Payment Successful! Txn ID: ${res.transaction_id}`;
+        setTimeout(() => {
+          closeModal('modal-parent-pay');
+          msg.textContent = '';
+          initParentDashboard();
+        }, 1800);
+      } catch (err) {
+        msg.style.color = '#ef4444';
+        msg.textContent = err.message;
+      }
+    }
+
+    async function loadPendingLeaves() {
+      try {
+        const data = await api('/leave/pending-parent');
+        const container = document.getElementById('parent-pending-leaves-container');
+        const fullContainer = document.getElementById('full-pending-leaves-container');
+        container.innerHTML = '';
+        fullContainer.innerHTML = '';
+
+        const badge = document.getElementById('pending-count-badge');
+        const pendingCount = data.requests ? data.requests.length : 0;
+        if (pendingCount > 0) {
+          badge.textContent = pendingCount;
+          badge.style.display = 'inline-block';
+        } else {
+          badge.style.display = 'none';
+        }
+
+        if (!data.requests || data.requests.length === 0) {
+          container.innerHTML = '<p class="muted">No leave requests awaiting your decision.</p>';
+          fullContainer.innerHTML = '<p class="muted">No leave requests awaiting your decision.</p>';
+          return;
+        }
+
+        data.requests.forEach(r => {
+          const html = `
+            <div class="card" style="background: #fafcfb; margin-bottom: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                  <h4 style="font-size: 15px; font-weight: 700;">${r.leave_type || 'Outing'} — ${r.student_name}</h4>
+                  <div class="muted" style="margin-top: 4px;">Reason: ${r.reason}</div>
+                  <div class="muted" style="font-size: 12px; margin-top: 4px;">
+                    📅 Dates: ${formatDateFormatted(r.from_date)} - ${formatDateFormatted(r.to_date)} <br>
+                    ⏰ Return By: <strong>${r.return_time || '9:00 PM'}</strong>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn-action approve" onclick="decideLeave(${r.id}, true)">Approve</button>
+                  <button class="btn-action reject" onclick="decideLeave(${r.id}, false)">Reject</button>
+                </div>
+              </div>
+            </div>
+          `;
+          container.insertAdjacentHTML('beforeend', html);
+          fullContainer.insertAdjacentHTML('beforeend', html);
+        });
+
+      } catch (err) {
+        console.error('Error loading pending leaves:', err);
+      }
+    }
+
+    async function decideLeave(id, approve) {
+      try {
+        await api(`/leave/${id}/parent-decision`, {
+          method: 'POST',
+          body: { approve }
+        });
+        await loadPendingLeaves();
+        await loadParentData();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function loadNotices() {
+      try {
+        const data = await api('/notices');
+        const container = document.getElementById('parent-notices-container');
+        container.innerHTML = '';
+
+        if (!data.notices || data.notices.length === 0) {
+          container.innerHTML = '<p class="muted">No active notices.</p>';
+          return;
+        }
+
+        data.notices.forEach(n => {
+          const html = `
+            <div class="notice-item ${n.category === 'Fee Alert' ? 'fee' : ''}">
+              <div class="title">${n.title}</div>
+              <div class="meta">Posted by ${n.author_name || 'Warden'} • ${formatDateFormatted(n.created_at)}</div>
+              <div class="body">${n.content}</div>
+            </div>
+          `;
+          container.insertAdjacentHTML('beforeend', html);
+        });
+      } catch (err) {
+        console.error('Error loading notices:', err);
+      }
+    }
+  </script>
+</body>
+</html>

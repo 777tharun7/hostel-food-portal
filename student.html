@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal — HostelMate</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="student-portal">
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="brand-icon">🎓</div>
+        <div>
+          <div class="brand-title">HostelMate</div>
+          <div class="brand-subtitle">Student Portal</div>
+        </div>
+        <span class="role-badge student">Student</span>
+      </div>
+
+      <nav class="nav-menu">
+        <a class="nav-item active" onclick="switchTab('tab-dashboard')">
+          <span>📊</span> Dashboard
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-meals')">
+          <span>🥣</span> Meal Selection
+        </a>
+        <a class="nav-item" onclick="openModal('modal-leave')">
+          <span>📝</span> Apply Leave / Outing
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-requests')">
+          <span>📋</span> My Requests & Passes
+        </a>
+        <a class="nav-item" onclick="openModal('modal-pay-fees')">
+          <span>💳</span> Pay Fees Online
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-complaints')">
+          <span>📩</span> Complaint Box
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-history')">
+          <span>📜</span> Meal History
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-notices')">
+          <span>📢</span> Notices
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar" id="user-avatar-initials">AK</div>
+          <div class="user-info">
+            <div class="name" id="sidebar-user-name">Student</div>
+            <div class="role-desc">Room A-205</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- MAIN BODY -->
+    <main class="main-wrapper">
+      <header class="top-header">
+        <div class="header-greeting">
+          <h2>Welcome back, <span id="header-user-name">Arjun</span> 👋</h2>
+          <p id="header-user-sub">Room No. A-205 • B.Tech - CSE</p>
+        </div>
+        <div class="header-actions">
+          <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleDarkTheme()">🌙 Dark Mode</button>
+          
+          <div style="position: relative;">
+            <button class="notif-bell-btn" onclick="toggleNotifDropdown()">
+              🔔
+              <span class="notif-badge" id="header-notif-badge" style="display:none;">0</span>
+            </button>
+
+            <div class="notif-dropdown" id="notif-dropdown">
+              <div class="notif-header">
+                <span>Notifications</span>
+                <span class="muted" style="font-size:11px; cursor:pointer;" onclick="toggleNotifDropdown()">Close</span>
+              </div>
+              <div class="notif-list" id="notif-dropdown-list">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="date-pill" id="current-date-pill">Today</div>
+        </div>
+      </header>
+
+      <div class="content-body">
+        
+        <!-- DASHBOARD TAB -->
+        <div id="tab-dashboard" class="tab-panel">
+          
+          <!-- TODAY'S MEAL SELECTION -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Today's Meal Selection</h3>
+              <span class="muted" style="font-size: 13px;">Daily Cutoff: 10:00 PM</span>
+            </div>
+            
+            <div class="grid-3" id="dashboard-meal-cards">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <div class="grid-2-1">
+            <!-- LEFT COLUMN: QUICK ACTIONS & ACTIVE LEAVE -->
+            <div>
+              <div class="grid-3">
+                <div class="metric-card" style="cursor: pointer;" onclick="openModal('modal-leave')">
+                  <div class="metric-icon indigo">📝</div>
+                  <div class="metric-data">
+                    <div class="value" style="font-size: 15px;">Apply Leave</div>
+                    <div class="label">New request</div>
+                  </div>
+                </div>
+
+                <div class="metric-card" style="cursor: pointer;" onclick="openModal('modal-pay-fees')">
+                  <div class="metric-icon emerald">💳</div>
+                  <div class="metric-data">
+                    <div class="value" style="font-size: 15px;">Pay Fees</div>
+                    <div class="label">Online UPI/Card</div>
+                  </div>
+                </div>
+
+                <div class="metric-card" style="cursor: pointer;" onclick="openModal('modal-complaint')">
+                  <div class="metric-icon rose">📩</div>
+                  <div class="metric-data">
+                    <div class="value" style="font-size: 15px;">Complaint Box</div>
+                    <div class="label">Report an issue</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- UPCOMING / ACTIVE LEAVE & QR PASS CARD -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>Active Outing & Digital QR Pass</h3>
+                  <span class="status-badge-pill in" id="active-leave-badge">APPROVED</span>
+                </div>
+                <div id="active-leave-container">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: TODAY'S SUMMARY -->
+            <div>
+              <div class="card" style="background: linear-gradient(135deg, #ffffff 0%, #f4f4fe 100%);">
+                <div class="card-header">
+                  <h3>Today's Summary</h3>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                    <span class="muted">Meals Opted In</span>
+                    <strong style="font-size: 16px; color: var(--student-primary);" id="summary-meals-opted">2 / 3</strong>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                    <span class="muted">Attendance</span>
+                    <strong style="font-size: 16px; color: var(--parent-primary);" id="summary-attendance">92.5% Present</strong>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                    <span class="muted">Leave Status</span>
+                    <strong style="font-size: 14px; color: var(--text-main);" id="summary-leave-status">None Active</strong>
+                  </div>
+
+                  <div style="background: var(--student-light); color: var(--student-dark); padding: 12px; border-radius: var(--radius-md); font-size: 12px; font-weight: 600; text-align: center; margin-top: 4px;">
+                    🌱 Your choice today, less waste tomorrow!
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NOTICE BOARD -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Notice Board</h3>
+              <a class="link-action" onclick="switchTab('tab-notices')">View All</a>
+            </div>
+            <div id="dashboard-notices-container">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- MEAL SELECTION TAB -->
+        <div id="tab-meals" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Full Menu & Response Toggles</h3>
+            </div>
+            <div class="grid-3" id="full-menu-cards">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- MY REQUESTS TAB -->
+        <div id="tab-requests" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>My Leave Requests & Gate Passes</h3>
+              <button class="btn-action approve" onclick="openModal('modal-leave')">+ Apply Leave</button>
+            </div>
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Reason</th>
+                  <th>Dates</th>
+                  <th>Return Time</th>
+                  <th>Status</th>
+                  <th>Digital Gate Pass</th>
+                </tr>
+              </thead>
+              <tbody id="requests-table-body">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- COMPLAINT BOX TAB -->
+        <div id="tab-complaints" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Complaint Box & Student Helpdesk</h3>
+              <button class="btn-action approve" onclick="openModal('modal-complaint')">+ Submit Complaint</button>
+            </div>
+            <div id="complaints-list-container">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- MEAL HISTORY TAB -->
+        <div id="tab-history" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Meal Response History</h3>
+            </div>
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Meal Type</th>
+                  <th>Your Response</th>
+                  <th>Attendance Status</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- NOTICES TAB -->
+        <div id="tab-notices" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Hostel Announcements & Notices</h3>
+            </div>
+            <div id="all-notices-container">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- APPLY LEAVE MODAL -->
+  <div class="modal-overlay" id="modal-leave">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Apply Leave / Outing</h3>
+        <button class="btn-close" onclick="closeModal('modal-leave')">&times;</button>
+      </div>
+      <form onsubmit="event.preventDefault(); submitLeaveForm();">
+        <div class="form-group">
+          <label>Request Type</label>
+          <select id="leave-type" class="form-control">
+            <option value="Outing">Outing (Local / Day)</option>
+            <option value="Home Leave">Home Leave</option>
+            <option value="Medical Leave">Medical Leave</option>
+            <option value="Emergency">Emergency</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Reason for Leave</label>
+          <textarea id="leave-reason" class="form-control" rows="3" placeholder="Explain reason..." required></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>From Date</label>
+            <input type="date" id="leave-from" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>To Date</label>
+            <input type="date" id="leave-to" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Expected Return Time</label>
+          <input type="text" id="leave-return" class="form-control" placeholder="e.g. 9:00 PM" required>
+        </div>
+
+        <button type="submit" class="btn-primary-full">Submit for Parent Approval</button>
+        <div id="leave-msg" style="margin-top: 10px; font-size: 13px; text-align: center;"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUBMIT COMPLAINT MODAL -->
+  <div class="modal-overlay" id="modal-complaint">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Submit a Complaint / Feedback</h3>
+        <button class="btn-close" onclick="closeModal('modal-complaint')">&times;</button>
+      </div>
+      <form onsubmit="event.preventDefault(); submitComplaintForm();">
+        <div class="form-group">
+          <label>Complaint Category</label>
+          <select id="complaint-category" class="form-control">
+            <option value="Food Quality">Food Quality & Mess</option>
+            <option value="Hostel Maintenance">Hostel Maintenance & Plumbing</option>
+            <option value="Hygiene & Cleaning">Hygiene & Cleaning</option>
+            <option value="Water / Electricity">Water / Electricity Supply</option>
+            <option value="Roommate & Noise">Roommate & Noise Issues</option>
+            <option value="Other">Other Issues</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Subject Summary</label>
+          <input type="text" id="complaint-subject" class="form-control" placeholder="e.g. Geyser not heating in Room A-205" required>
+        </div>
+
+        <div class="form-group">
+          <label>Detailed Description</label>
+          <textarea id="complaint-desc" class="form-control" rows="4" placeholder="Describe the issue..." required></textarea>
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-top: 10px;">
+          <input type="checkbox" id="complaint-anon" style="width: 18px; height: 18px;">
+          <label for="complaint-anon" style="margin: 0; cursor: pointer; font-size: 13px;">Submit Anonymously</label>
+        </div>
+
+        <button type="submit" class="btn-primary-full">Submit Complaint to Warden</button>
+        <div id="complaint-msg" style="margin-top: 10px; font-size: 13px; text-align: center;"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ONLINE FEE PAYMENT MODAL -->
+  <div class="modal-overlay" id="modal-pay-fees">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Online Fee Payment Gateway</h3>
+        <button class="btn-close" onclick="closeModal('modal-pay-fees')">&times;</button>
+      </div>
+      <form onsubmit="event.preventDefault(); submitFeePayment();">
+        <div class="form-group">
+          <label>Pending Balance Amount</label>
+          <input type="text" class="form-control" value="₹ 12,500 (Term 2 Hostel Fee)" readonly>
+        </div>
+
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="pay-method" class="form-control">
+            <option value="UPI (Google Pay / PhonePe / Paytm)">UPI (Google Pay / PhonePe / Paytm)</option>
+            <option value="Credit / Debit Card">Credit / Debit Card</option>
+            <option value="Net Banking">Net Banking</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Enter Amount to Pay (₹)</label>
+          <input type="number" id="pay-amount" class="form-control" value="12500" required>
+        </div>
+
+        <button type="submit" class="btn-primary-full" style="background: var(--parent-primary);">Pay Now & Generate Receipt</button>
+        <div id="pay-msg" style="margin-top: 10px; font-size: 13px; text-align: center;"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    const user = requireRoleOrRedirect('student');
+    if (user) {
+      document.getElementById('header-user-name').textContent = user.name.split(' ')[0];
+      document.getElementById('sidebar-user-name').textContent = user.name;
+      document.getElementById('user-avatar-initials').textContent = user.name.split(' ').map(n=>n[0]).join('');
+      document.getElementById('current-date-pill').textContent = formatDateFormatted(todayStr());
+
+      const today = todayStr();
+      document.getElementById('leave-from').value = today;
+      document.getElementById('leave-to').value = today;
+
+      initStudentDashboard();
+    }
+
+    async function initStudentDashboard() {
+      await loadHeaderNotifications();
+      await loadMenuAndResponses();
+      await loadMyRequests();
+      await loadMyComplaints();
+      await loadNotices();
+      await loadMealHistory();
+    }
+
+    async function loadMenuAndResponses() {
+      try {
+        const menuData = await api('/meals/menu');
+        const respData = await api('/meals/my-responses');
+        
+        const responsesMap = {};
+        (respData.responses || []).forEach(r => responsesMap[r.meal_type] = r.will_eat);
+
+        const defaultMenus = {
+          tiffin: 'Idli, Wada & Sambar with Coconut Chutney',
+          lunch: 'Jeera Rice, Paneer Butter Masala, Dal Tadka & Curd',
+          dinner: 'Chapati, Veg Kurma, Veg Biryani & Gulab Jamun'
+        };
+
+        const icons = { tiffin: '🥣', lunch: '🥗', dinner: '🥘' };
+        const titles = { tiffin: 'Tiffin (Breakfast)', lunch: 'Lunch', dinner: 'Dinner' };
+
+        (menuData.menu || []).forEach(m => {
+          defaultMenus[m.meal_type] = m.item_description;
+        });
+
+        const cardsContainer = document.getElementById('dashboard-meal-cards');
+        const fullCardsContainer = document.getElementById('full-menu-cards');
+        cardsContainer.innerHTML = '';
+        fullCardsContainer.innerHTML = '';
+
+        let optedCount = 0;
+
+        ['tiffin', 'lunch', 'dinner'].forEach(mt => {
+          const willEat = responsesMap[mt];
+          if (willEat === 1) optedCount++;
+
+          const isOptedIn = willEat === 1;
+          const isOptedOut = willEat === 0;
+
+          const cardHtml = `
+            <div class="meal-card ${isOptedIn ? 'opted-in' : (isOptedOut ? 'opted-out' : '')}">
+              <div class="meal-icon">${icons[mt]}</div>
+              <div class="meal-title">${titles[mt]}</div>
+              <div class="meal-desc">${defaultMenus[mt]}</div>
+              <div style="margin-bottom: 8px;">
+                <span class="status-badge-pill ${isOptedIn ? 'in' : (isOptedOut ? 'out' : 'pending')}">
+                  ${isOptedIn ? '✓ Opted In' : (isOptedOut ? '✕ Opted Out' : 'Not Selected')}
+                </span>
+              </div>
+              <div class="btn-toggle-group">
+                <button class="btn-toggle in-btn ${isOptedIn ? 'active' : ''}" onclick="toggleMeal('${mt}', true)">Opt In</button>
+                <button class="btn-toggle out-btn ${isOptedOut ? 'active' : ''}" onclick="toggleMeal('${mt}', false)">Opt Out</button>
+              </div>
+            </div>
+          `;
+          cardsContainer.insertAdjacentHTML('beforeend', cardHtml);
+          fullCardsContainer.insertAdjacentHTML('beforeend', cardHtml);
+        });
+
+        document.getElementById('summary-meals-opted').textContent = `${optedCount} / 3`;
+
+      } catch (err) {
+        console.error('Error loading menu:', err);
+      }
+    }
+
+    async function toggleMeal(meal_type, will_eat) {
+      try {
+        await api('/meals/respond', {
+          method: 'POST',
+          body: { date: todayStr(), meal_type, will_eat }
+        });
+        await loadMenuAndResponses();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function loadMyRequests() {
+      try {
+        const data = await api('/leave/my');
+        const tbody = document.getElementById('requests-table-body');
+        tbody.innerHTML = '';
+
+        const activeContainer = document.getElementById('active-leave-container');
+
+        if (!data.requests || data.requests.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;">No leave requests submitted yet.</td></tr>';
+          activeContainer.innerHTML = '<p class="muted">No active leave or outing requests right now.</p>';
+          return;
+        }
+
+        const activeLeave = data.requests.find(r => r.status === 'approved' || r.status === 'pending_parent' || r.status === 'pending_warden');
+        if (activeLeave) {
+          document.getElementById('active-leave-badge').textContent = activeLeave.status.toUpperCase().replace('_', ' ');
+          
+          const qrPassHtml = activeLeave.pass_code ? `
+            <div class="qr-box">
+              <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--student-primary);">Digital Gate Security Pass</div>
+              <div class="pass-code">🎫 ${activeLeave.pass_code}</div>
+              <div style="font-size: 11px; color: #475569;">Show code at Hostel Main Gate upon exit & return</div>
+            </div>
+          ` : '';
+
+          activeContainer.innerHTML = `
+            <div style="font-weight: 700; font-size: 15px; color: var(--text-main);">${activeLeave.leave_type} (${activeLeave.reason})</div>
+            <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+              📅 Dates: ${formatDateFormatted(activeLeave.from_date)} - ${formatDateFormatted(activeLeave.to_date)} <br>
+              ⏰ Return by: <strong>${activeLeave.return_time}</strong>
+            </div>
+            ${qrPassHtml}
+          `;
+          document.getElementById('summary-leave-status').textContent = activeLeave.leave_type;
+        } else {
+          activeContainer.innerHTML = '<p class="muted">No active leave or outing requests right now.</p>';
+        }
+
+        data.requests.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${r.leave_type || 'Outing'}</strong></td>
+            <td>${r.reason}</td>
+            <td>${formatDateFormatted(r.from_date)} - ${formatDateFormatted(r.to_date)}</td>
+            <td>${r.return_time || '9:00 PM'}</td>
+            <td>
+              <span class="status-badge-pill ${r.status === 'approved' ? 'in' : (r.status.includes('rejected') ? 'out' : 'pending')}">
+                ${r.status.replace('_', ' ').toUpperCase()}
+              </span>
+            </td>
+            <td><strong>${r.pass_code ? '🎫 ' + r.pass_code : 'N/A'}</strong></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+      } catch (err) {
+        console.error('Error loading requests:', err);
+      }
+    }
+
+    async function submitLeaveForm() {
+      const leave_type = document.getElementById('leave-type').value;
+      const reason = document.getElementById('leave-reason').value.trim();
+      const from_date = document.getElementById('leave-from').value;
+      const to_date = document.getElementById('leave-to').value;
+      const return_time = document.getElementById('leave-return').value.trim();
+      const msg = document.getElementById('leave-msg');
+
+      try {
+        await api('/leave', {
+          method: 'POST',
+          body: { leave_type, reason, from_date, to_date, return_time }
+        });
+        msg.style.color = '#10b981';
+        msg.textContent = 'Request submitted to parent for approval!';
+        setTimeout(() => {
+          closeModal('modal-leave');
+          msg.textContent = '';
+          loadMyRequests();
+        }, 1200);
+      } catch (err) {
+        msg.style.color = '#ef4444';
+        msg.textContent = err.message;
+      }
+    }
+
+    async function submitFeePayment() {
+      const amount = parseFloat(document.getElementById('pay-amount').value);
+      const payment_method = document.getElementById('pay-method').value;
+      const msg = document.getElementById('pay-msg');
+
+      try {
+        const res = await api('/payments/pay', {
+          method: 'POST',
+          body: { amount, payment_method }
+        });
+        msg.style.color = '#10b981';
+        msg.textContent = `✓ Payment Successful! Txn ID: ${res.transaction_id}`;
+        setTimeout(() => {
+          closeModal('modal-pay-fees');
+          msg.textContent = '';
+          document.getElementById('summary-attendance').textContent = '92.5% Present';
+          initStudentDashboard();
+        }, 1800);
+      } catch (err) {
+        msg.style.color = '#ef4444';
+        msg.textContent = err.message;
+      }
+    }
+
+    async function loadMyComplaints() {
+      try {
+        const data = await api('/complaints/my');
+        const container = document.getElementById('complaints-list-container');
+        container.innerHTML = '';
+
+        if (!data.complaints || data.complaints.length === 0) {
+          container.innerHTML = '<p class="muted">No complaints filed. If you face any issues, click "+ Submit Complaint" above.</p>';
+          return;
+        }
+
+        data.complaints.forEach(c => {
+          const statusBadge = c.status === 'resolved' ? '<span class="status-badge-pill in">✓ RESOLVED</span>' :
+                             (c.status === 'in_progress' ? '<span class="status-badge-pill" style="background:#dbeafe; color:#1e40af;">IN PROGRESS</span>' :
+                             '<span class="status-badge-pill pending">PENDING WARDEN REVIEW</span>');
+
+          const wardenReplyHtml = c.warden_reply ? `
+            <div style="margin-top: 12px; background: #eff6ff; border-left: 3px solid #3b82f6; padding: 10px 14px; border-radius: 4px; font-size: 13px;">
+              <strong style="color:#1e40af;">Warden Action & Response:</strong>
+              <div style="color:#1e293b; margin-top:2px;">${c.warden_reply}</div>
+            </div>
+          ` : '';
+
+          const html = `
+            <div class="card" style="background: #fafcfb; margin-bottom: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                  <div style="font-size: 12px; font-weight: 600; color: var(--student-primary); text-transform: uppercase;">
+                    ${c.category} ${c.is_anonymous ? '• (Submitted Anonymously)' : ''}
+                  </div>
+                  <h4 style="font-size: 16px; font-weight: 700; margin-top: 2px;">${c.subject}</h4>
+                  <div class="muted" style="margin-top: 4px; font-size: 13px;">${c.description}</div>
+                  <div class="muted" style="font-size: 11px; margin-top: 6px;">Submitted on ${formatDateFormatted(c.created_at)}</div>
+                </div>
+                <div>${statusBadge}</div>
+              </div>
+              ${wardenReplyHtml}
+            </div>
+          `;
+          container.insertAdjacentHTML('beforeend', html);
+        });
+
+      } catch (err) {
+        console.error('Error loading complaints:', err);
+      }
+    }
+
+    async function submitComplaintForm() {
+      const category = document.getElementById('complaint-category').value;
+      const subject = document.getElementById('complaint-subject').value.trim();
+      const description = document.getElementById('complaint-desc').value.trim();
+      const is_anonymous = document.getElementById('complaint-anon').checked;
+      const msg = document.getElementById('complaint-msg');
+
+      try {
+        await api('/complaints', {
+          method: 'POST',
+          body: { category, subject, description, is_anonymous }
+        });
+        msg.style.color = '#10b981';
+        msg.textContent = 'Complaint submitted to warden successfully!';
+        setTimeout(() => {
+          closeModal('modal-complaint');
+          msg.textContent = '';
+          document.getElementById('complaint-subject').value = '';
+          document.getElementById('complaint-desc').value = '';
+          document.getElementById('complaint-anon').checked = false;
+          loadMyComplaints();
+        }, 1200);
+      } catch (err) {
+        msg.style.color = '#ef4444';
+        msg.textContent = err.message;
+      }
+    }
+
+    async function loadNotices() {
+      try {
+        const data = await api('/notices');
+        const dbContainer = document.getElementById('dashboard-notices-container');
+        const allContainer = document.getElementById('all-notices-container');
+        dbContainer.innerHTML = '';
+        allContainer.innerHTML = '';
+
+        if (!data.notices || data.notices.length === 0) {
+          dbContainer.innerHTML = '<p class="muted">No active notices.</p>';
+          allContainer.innerHTML = '<p class="muted">No active notices.</p>';
+          return;
+        }
+
+        data.notices.forEach((n, idx) => {
+          const html = `
+            <div class="notice-item ${n.category === 'Urgent' ? 'urgent' : (n.category === 'Fee Alert' ? 'fee' : '')}">
+              <div class="title">${n.title}</div>
+              <div class="meta">Posted by ${n.author_name || 'Warden'} • ${formatDateFormatted(n.created_at)}</div>
+              <div class="body">${n.content}</div>
+            </div>
+          `;
+          if (idx < 2) dbContainer.insertAdjacentHTML('beforeend', html);
+          allContainer.insertAdjacentHTML('beforeend', html);
+        });
+
+      } catch (err) {
+        console.error('Error loading notices:', err);
+      }
+    }
+
+    async function loadMealHistory() {
+      try {
+        const data = await api('/meals/history');
+        const tbody = document.getElementById('history-table-body');
+        tbody.innerHTML = '';
+
+        if (!data.history || data.history.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="muted" style="text-align:center;">No past history recorded yet.</td></tr>';
+          return;
+        }
+
+        data.history.forEach(h => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${formatDateFormatted(h.date)}</td>
+            <td><strong style="text-transform: capitalize;">${h.meal_type}</strong></td>
+            <td><span class="status-badge-pill ${h.will_eat ? 'in' : 'out'}">${h.will_eat ? 'Opted In' : 'Opted Out'}</span></td>
+            <td><span class="muted">${h.taken_status ? h.taken_status.toUpperCase() : 'RECORDED'}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Error loading history:', err);
+      }
+    }
+  </script>
+</body>
+</html>
