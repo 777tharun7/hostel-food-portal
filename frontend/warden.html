@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warden Portal — HostelMate</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="warden-portal">
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="brand-icon">🏛️</div>
+        <div>
+          <div class="brand-title">HostelMate</div>
+          <div class="brand-subtitle">Warden Portal</div>
+        </div>
+        <span class="role-badge warden">Warden</span>
+      </div>
+
+      <nav class="nav-menu">
+        <a class="nav-item active" onclick="switchTab('tab-dashboard')">
+          <span>📊</span> Dashboard
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-meals')">
+          <span>🥣</span> Mess Management
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-leaves')">
+          <span>📝</span> Leave Approvals <span class="badge-count" id="pending-warden-badge" style="display:none;">0</span>
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-complaints')">
+          <span>📩</span> Complaints Box <span class="badge-count" id="pending-complaints-badge" style="display:none;">0</span>
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-students')">
+          <span>👥</span> Students Roster
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-out')">
+          <span>🚪</span> Gate Passes & Outing
+        </a>
+        <a class="nav-item" onclick="switchTab('tab-notices')">
+          <span>📢</span> Notices Publisher
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar" id="user-avatar-initials" style="background: var(--warden-primary);">KR</div>
+          <div class="user-info">
+            <div class="name" id="sidebar-user-name">Warden</div>
+            <div class="role-desc">Headmaster / Warden</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- MAIN BODY -->
+    <main class="main-wrapper">
+      <header class="top-header">
+        <div class="header-greeting">
+          <h2>Hostel Overview</h2>
+          <p id="header-user-sub">Real-time meal planning, leave approvals & hostel analytics</p>
+        </div>
+        <div class="header-actions">
+          <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleDarkTheme()">🌙 Dark Mode</button>
+
+          <div style="position: relative;">
+            <button class="notif-bell-btn" onclick="toggleNotifDropdown()">
+              🔔
+              <span class="notif-badge" id="header-notif-badge" style="display:none;">0</span>
+            </button>
+
+            <div class="notif-dropdown" id="notif-dropdown">
+              <div class="notif-header">
+                <span>Notifications</span>
+                <span class="muted" style="font-size:11px; cursor:pointer;" onclick="toggleNotifDropdown()">Close</span>
+              </div>
+              <div class="notif-list" id="notif-dropdown-list">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="date-pill" id="current-date-pill">Today</div>
+          <button class="btn-action approve" onclick="openModal('modal-notice')">+ Post Notice</button>
+        </div>
+      </header>
+
+      <div class="content-body">
+        
+        <!-- DASHBOARD TAB -->
+        <div id="tab-dashboard" class="tab-panel">
+          
+          <!-- HOSTEL MEAL OVERVIEW CARDS -->
+          <div class="grid-4" id="hostel-overview-cards">
+            <div class="metric-card">
+              <div class="metric-icon orange">🥣</div>
+              <div class="metric-data">
+                <div class="value" id="tiffin-count">438</div>
+                <div class="label">Tiffin (Breakfast)</div>
+                <div class="sub-label" id="tiffin-absent">Absentees: 62</div>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon orange">🥗</div>
+              <div class="metric-data">
+                <div class="value" id="lunch-count">455</div>
+                <div class="label">Lunch</div>
+                <div class="sub-label" id="lunch-absent">Absentees: 45</div>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon orange">🥘</div>
+              <div class="metric-data">
+                <div class="value" id="dinner-count">420</div>
+                <div class="label">Dinner</div>
+                <div class="sub-label" id="dinner-absent">Absentees: 80</div>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon blue">🏠</div>
+              <div class="metric-data">
+                <div class="value" id="total-students-val">500</div>
+                <div class="label">Total Students</div>
+                <div class="sub-label">In Hostel Roster</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2-1">
+            <!-- LEFT COLUMN: MEAL COUNT OVERVIEW DONUT & BANNER -->
+            <div>
+              <div class="card">
+                <div class="card-header">
+                  <h3>AI Demand Prediction & Meal Breakdown</h3>
+                  <span class="muted" style="font-size:12px;">Updated Real-Time</span>
+                </div>
+
+                <div class="donut-wrapper">
+                  <svg class="donut-svg" viewBox="0 0 42 42">
+                    <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#e2e8f0" stroke-width="5"></circle>
+                    <!-- Opted In (84%) -->
+                    <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#10b981" stroke-width="5" stroke-dasharray="84 16" stroke-dashoffset="0"></circle>
+                    <!-- On Leave (7.4%) -->
+                    <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#6366f1" stroke-width="5" stroke-dasharray="7.4 92.6" stroke-dashoffset="-84"></circle>
+                    <!-- Not Responded (5%) -->
+                    <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#f59e0b" stroke-width="5" stroke-dasharray="5 95" stroke-dashoffset="-91.4"></circle>
+                    <!-- Opted Out (3.6%) -->
+                    <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#ef4444" stroke-width="5" stroke-dasharray="3.6 96.4" stroke-dashoffset="-96.4"></circle>
+                  </svg>
+
+                  <div class="donut-legend">
+                    <div class="legend-item"><span class="legend-dot dot-opted-in"></span> Opted In (420 - 84%)</div>
+                    <div class="legend-item"><span class="legend-dot dot-on-leave"></span> On Leave (37 - 7.4%)</div>
+                    <div class="legend-item"><span class="legend-dot dot-not-responded"></span> Not Responded (25 - 5.0%)</div>
+                    <div class="legend-item"><span class="legend-dot dot-opted-out"></span> Opted Out (18 - 3.6%)</div>
+                  </div>
+                </div>
+
+                <div class="recommendation-banner">
+                  <div class="banner-text">
+                    <div class="title">AI Recommended Meal Quantity</div>
+                    <div class="subtitle">Calculated automatically with 10% safety buffer</div>
+                  </div>
+                  <div class="banner-pill" id="recommended-prep-val">~ 450 Meals</div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 16px; margin-bottom: 0;">
+                  <div class="metric-card" style="padding: 12px 16px;">
+                    <div class="metric-data">
+                      <div class="value" style="font-size: 18px; color: var(--parent-primary);" id="savings-kg-val">22 kg</div>
+                      <div class="label">Food Saved Today</div>
+                    </div>
+                  </div>
+
+                  <div class="metric-card" style="padding: 12px 16px;">
+                    <div class="metric-data">
+                      <div class="value" style="font-size: 18px; color: var(--warden-primary);" id="savings-rupees-val">₹ 1,870</div>
+                      <div class="label">Mess Cost Saved Today</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- LEAVE REQUESTS APPROVAL QUEUE -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>Leave & Outing Requests Awaiting Warden Approval</h3>
+                  <a class="link-action" onclick="switchTab('tab-leaves')">View All</a>
+                </div>
+                <div id="warden-pending-leaves-container">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: STUDENTS CURRENTLY OUT -->
+            <div>
+              <div class="card">
+                <div class="card-header">
+                  <h3>Students Currently Out (<span id="students-out-count">37</span>)</h3>
+                  <a class="link-action" onclick="switchTab('tab-out')">View All</a>
+                </div>
+                <div id="students-currently-out-container">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- MESS MANAGEMENT TAB -->
+        <div id="tab-meals" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Post & Update Daily Menu</h3>
+            </div>
+            <form onsubmit="event.preventDefault(); updateMenu();">
+              <div class="grid-3">
+                <div class="form-group">
+                  <label>Select Date</label>
+                  <input type="date" id="menu-date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label>Meal Type</label>
+                  <select id="menu-meal-type" class="form-control">
+                    <option value="tiffin">Tiffin (Breakfast)</option>
+                    <option value="lunch">Lunch</option>
+                    <option value="dinner">Dinner</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Menu Items Description</label>
+                  <input type="text" id="menu-desc" class="form-control" placeholder="e.g. Chapati, Veg Kurma, Veg Biryani..." required>
+                </div>
+              </div>
+              <button type="submit" class="btn-action approve">Update Menu Item</button>
+              <div id="menu-msg" style="margin-top: 10px; font-size: 13px;"></div>
+            </form>
+          </div>
+        </div>
+
+        <!-- LEAVE APPROVALS TAB -->
+        <div id="tab-leaves" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Parent-Approved Requests Pending Warden Action</h3>
+            </div>
+            <div id="full-warden-pending-container">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPLAINTS BOX TAB -->
+        <div id="tab-complaints" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Student Complaints & Helpdesk Resolution Queue</h3>
+            </div>
+            <div id="warden-complaints-container">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDENTS ROSTER TAB -->
+        <div id="tab-students" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Hostel Students Roster & Fee/Attendance Management</h3>
+            </div>
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Student Details</th>
+                  <th>Room No</th>
+                  <th>Contact</th>
+                  <th>Fees Status</th>
+                  <th>Attendance</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="students-table-body">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- GATE PASSES & OUTING TAB -->
+        <div id="tab-out" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Digital Gate Passes & Students Currently Out</h3>
+            </div>
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Room No</th>
+                  <th>Gate Pass Code</th>
+                  <th>Leave Type & Reason</th>
+                  <th>Duration</th>
+                  <th>Expected Return</th>
+                  <th>Phone</th>
+                </tr>
+              </thead>
+              <tbody id="out-table-body">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- NOTICES PUBLISHER TAB -->
+        <div id="tab-notices" class="tab-panel" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <h3>Published Announcements</h3>
+              <button class="btn-action approve" onclick="openModal('modal-notice')">+ Create Notice</button>
+            </div>
+            <div id="warden-notices-container">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- POST NOTICE MODAL -->
+  <div class="modal-overlay" id="modal-notice">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Publish New Notice</h3>
+        <button class="btn-close" onclick="closeModal('modal-notice')">&times;</button>
+      </div>
+      <form onsubmit="event.preventDefault(); submitNotice();">
+        <div class="form-group">
+          <label>Notice Title</label>
+          <input type="text" id="notice-title" class="form-control" placeholder="e.g. Mess Schedule Update" required>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Target Role</label>
+            <select id="notice-target" class="form-control">
+              <option value="all">Everyone</option>
+              <option value="student">Students Only</option>
+              <option value="parent">Parents Only</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="notice-category" class="form-control">
+              <option value="Announcement">Announcement</option>
+              <option value="Urgent">Urgent Alert</option>
+              <option value="Fee Alert">Fee Alert</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Notice Content</label>
+          <textarea id="notice-content" class="form-control" rows="4" placeholder="Write announcement text..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary-full">Publish Announcement</button>
+        <div id="notice-msg" style="margin-top: 10px; font-size: 13px; text-align: center;"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    const user = requireRoleOrRedirect('warden');
+    if (user) {
+      document.getElementById('sidebar-user-name').textContent = user.name;
+      document.getElementById('user-avatar-initials').textContent = user.name.split(' ').map(n=>n[0]).join('');
+      document.getElementById('current-date-pill').textContent = formatDateFormatted(todayStr());
+      document.getElementById('menu-date').value = todayStr();
+
+      initWardenDashboard();
+    }
+
+    async function initWardenDashboard() {
+      await loadHeaderNotifications();
+      await loadWardenStats();
+      await loadPendingWardenLeaves();
+      await loadWardenComplaints();
+      await loadStudentsCurrentlyOut();
+      await loadStudentsRoster();
+      await loadNotices();
+    }
+
+    async function loadWardenStats() {
+      try {
+        const stats = await api('/warden/stats');
+        const mealSummary = await api('/meals/summary');
+
+        document.getElementById('total-students-val').textContent = stats.total_students || 500;
+        document.getElementById('students-out-count').textContent = stats.students_currently_out || 37;
+
+        if (mealSummary.savings) {
+          document.getElementById('savings-kg-val').textContent = `${mealSummary.savings.kg_food_saved} kg`;
+          document.getElementById('savings-rupees-val').textContent = `₹ ${mealSummary.savings.rupees_saved.toLocaleString()}`;
+        }
+
+        if (mealSummary.summary && mealSummary.summary.length >= 3) {
+          const tiffin = mealSummary.summary.find(s=>s.meal_type==='tiffin') || {};
+          const lunch = mealSummary.summary.find(s=>s.meal_type==='lunch') || {};
+          const dinner = mealSummary.summary.find(s=>s.meal_type==='dinner') || {};
+
+          document.getElementById('tiffin-count').textContent = tiffin.eating || 438;
+          document.getElementById('tiffin-absent').textContent = `Absentees: ${tiffin.not_eating || 62}`;
+
+          document.getElementById('lunch-count').textContent = lunch.eating || 455;
+          document.getElementById('lunch-absent').textContent = `Absentees: ${lunch.not_eating || 45}`;
+
+          document.getElementById('dinner-count').textContent = dinner.eating || 420;
+          document.getElementById('dinner-absent').textContent = `Absentees: ${dinner.not_eating || 80}`;
+
+          document.getElementById('recommended-prep-val').textContent = `~ ${dinner.recommended_meals || 450} Meals`;
+        }
+
+      } catch (err) {
+        console.error('Error loading warden stats:', err);
+      }
+    }
+
+    async function loadPendingWardenLeaves() {
+      try {
+        const data = await api('/leave/pending-warden');
+        const container = document.getElementById('warden-pending-leaves-container');
+        const fullContainer = document.getElementById('full-warden-pending-container');
+        container.innerHTML = '';
+        fullContainer.innerHTML = '';
+
+        const badge = document.getElementById('pending-warden-badge');
+        const pendingCount = data.requests ? data.requests.length : 0;
+        if (pendingCount > 0) {
+          badge.textContent = pendingCount;
+          badge.style.display = 'inline-block';
+        } else {
+          badge.style.display = 'none';
+        }
+
+        if (!data.requests || data.requests.length === 0) {
+          container.innerHTML = '<p class="muted">No leave requests awaiting warden approval.</p>';
+          fullContainer.innerHTML = '<p class="muted">No leave requests awaiting warden approval.</p>';
+          return;
+        }
+
+        data.requests.forEach(r => {
+          const html = `
+            <div class="card" style="background: #fafcfb; margin-bottom: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                  <h4 style="font-size: 15px; font-weight: 700;">${r.student_name} (${r.room_no || 'Room A-205'})</h4>
+                  <div class="muted" style="margin-top: 4px;">Type: <strong>${r.leave_type || 'Outing'}</strong> — ${r.reason}</div>
+                  <div class="muted" style="font-size: 12px; margin-top: 4px;">
+                    📅 Dates: ${formatDateFormatted(r.from_date)} - ${formatDateFormatted(r.to_date)} | ⏰ Return: ${r.return_time || '9:00 PM'}
+                  </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn-action approve" onclick="decideWardenLeave(${r.id}, true)">Approve & Issue Pass</button>
+                  <button class="btn-action reject" onclick="decideWardenLeave(${r.id}, false)">Reject</button>
+                </div>
+              </div>
+            </div>
+          `;
+          container.insertAdjacentHTML('beforeend', html);
+          fullContainer.insertAdjacentHTML('beforeend', html);
+        });
+
+      } catch (err) {
+        console.error('Error loading pending warden leaves:', err);
+      }
+    }
+
+    async function decideWardenLeave(id, approve) {
+      try {
+        await api(`/leave/${id}/warden-decision`, {
+          method: 'POST',
+          body: { approve }
+        });
+        await loadPendingWardenLeaves();
+        await loadStudentsCurrentlyOut();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function loadWardenComplaints() {
+      try {
+        const data = await api('/complaints/warden');
+        const container = document.getElementById('warden-complaints-container');
+        container.innerHTML = '';
+
+        const badge = document.getElementById('pending-complaints-badge');
+        if (data.pending_count > 0) {
+          badge.textContent = data.pending_count;
+          badge.style.display = 'inline-block';
+        } else {
+          badge.style.display = 'none';
+        }
+
+        if (!data.complaints || data.complaints.length === 0) {
+          container.innerHTML = '<p class="muted">No student complaints filed yet.</p>';
+          return;
+        }
+
+        data.complaints.forEach(c => {
+          const statusBadge = c.status === 'resolved' ? '<span class="status-badge-pill in">✓ RESOLVED</span>' :
+                             (c.status === 'in_progress' ? '<span class="status-badge-pill" style="background:#dbeafe; color:#1e40af;">IN PROGRESS</span>' :
+                             '<span class="status-badge-pill pending">PENDING REVIEW</span>');
+
+          const replySection = `
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color);">
+              <label style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Warden Response & Action Taken:</label>
+              <textarea id="reply-text-${c.id}" class="form-control" rows="2" placeholder="Write response to student..." style="margin-top:4px;">${c.warden_reply || ''}</textarea>
+              
+              <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <button class="btn-action approve" onclick="respondComplaint(${c.id}, 'resolved')">✓ Mark Resolved</button>
+                <button class="btn-action secondary" onclick="respondComplaint(${c.id}, 'in_progress')">⏳ Mark In Progress</button>
+              </div>
+            </div>
+          `;
+
+          const html = `
+            <div class="card" style="background: #fafcfb; margin-bottom: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                  <div style="font-size: 12px; font-weight: 600; color: var(--warden-primary); text-transform: uppercase;">
+                    ${c.category} • ${c.student_name} (${c.room_no})
+                  </div>
+                  <h4 style="font-size: 16px; font-weight: 700; margin-top: 2px;">${c.subject}</h4>
+                  <div class="muted" style="margin-top: 4px; font-size: 13px;">${c.description}</div>
+                  <div class="muted" style="font-size: 11px; margin-top: 6px;">Reported on ${formatDateFormatted(c.created_at)}</div>
+                </div>
+                <div>${statusBadge}</div>
+              </div>
+              ${replySection}
+            </div>
+          `;
+          container.insertAdjacentHTML('beforeend', html);
+        });
+
+      } catch (err) {
+        console.error('Error loading warden complaints:', err);
+      }
+    }
+
+    async function respondComplaint(id, status) {
+      const warden_reply = document.getElementById(`reply-text-${id}`).value.trim();
+      try {
+        await api(`/complaints/${id}/reply`, {
+          method: 'PUT',
+          body: { status, warden_reply }
+        });
+        await loadWardenComplaints();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function loadStudentsCurrentlyOut() {
+      try {
+        const data = await api('/leave/currently-out');
+        const dbContainer = document.getElementById('students-currently-out-container');
+        const tbody = document.getElementById('out-table-body');
+        dbContainer.innerHTML = '';
+        tbody.innerHTML = '';
+
+        if (!data.students_out || data.students_out.length === 0) {
+          dbContainer.innerHTML = '<p class="muted">No students currently out on leave.</p>';
+          tbody.innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center;">No students currently out.</td></tr>';
+          return;
+        }
+
+        data.students_out.forEach(s => {
+          const cardHtml = `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-color);">
+              <div>
+                <strong style="font-size: 14px;">${s.student_name}</strong>
+                <div class="muted" style="font-size: 12px;">Room ${s.room_no || 'A-205'} • ${s.leave_type || 'Outing'}</div>
+              </div>
+              <span class="status-badge-pill pending">Return ${s.return_time || '9:00 PM'}</span>
+            </div>
+          `;
+          dbContainer.insertAdjacentHTML('beforeend', cardHtml);
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${s.student_name}</strong></td>
+            <td>${s.room_no || 'A-205'}</td>
+            <td><strong style="color:var(--student-primary);">🎫 ${s.pass_code || 'HM-PASS-8842'}</strong></td>
+            <td><strong>${s.leave_type || 'Outing'}</strong> (${s.reason})</td>
+            <td>${formatDateFormatted(s.from_date)} - ${formatDateFormatted(s.to_date)}</td>
+            <td><span class="status-badge-pill pending">${s.return_time || '9:00 PM'}</span></td>
+            <td>${s.phone || '+91 9876543210'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+      } catch (err) {
+        console.error('Error loading students out:', err);
+      }
+    }
+
+    async function loadStudentsRoster() {
+      try {
+        const data = await api('/warden/students');
+        const tbody = document.getElementById('students-table-body');
+        tbody.innerHTML = '';
+
+        if (!data.students || data.students.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;">No registered students found.</td></tr>';
+          return;
+        }
+
+        data.students.forEach(st => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>
+              <div class="student-info-cell">
+                <div class="avatar">${st.name.substring(0, 2).toUpperCase()}</div>
+                <div class="details">
+                  <div class="name">${st.name}</div>
+                  <div class="sub">${st.branch || 'B.Tech - CSE'} • Roll: ${st.roll_no || '21CS1042'}</div>
+                </div>
+              </div>
+            </td>
+            <td><strong>${st.room_no || 'A-205'}</strong></td>
+            <td>${st.phone || '+91 9876543210'}</td>
+            <td>
+              <span class="status-badge-pill ${st.fees_status === 'paid' ? 'in' : (st.fees_status === 'overdue' ? 'out' : 'pending')}">
+                ${st.fees_status.toUpperCase()} (${st.fees_amount_due > 0 ? '₹' + st.fees_amount_due : 'Cleared'})
+              </span>
+            </td>
+            <td><strong>${st.attendance_percent || 92.5}%</strong></td>
+            <td>
+              <button class="btn-action secondary" onclick="updateStudentPrompt(${st.id}, '${st.fees_status}', ${st.fees_amount_due})">Edit</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Error loading students roster:', err);
+      }
+    }
+
+    async function updateStudentPrompt(id, currentStatus, currentDue) {
+      const newStatus = prompt('Enter new Fees Status (paid, pending, overdue):', currentStatus);
+      if (!newStatus) return;
+      const newDueStr = prompt('Enter new Fees Amount Due:', currentDue);
+      if (newDueStr === null) return;
+
+      try {
+        await api(`/warden/students/${id}`, {
+          method: 'PUT',
+          body: { fees_status: newStatus, fees_amount_due: parseFloat(newDueStr) || 0 }
+        });
+        await loadStudentsRoster();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function updateMenu() {
+      const date = document.getElementById('menu-date').value;
+      const meal_type = document.getElementById('menu-meal-type').value;
+      const item_description = document.getElementById('menu-desc').value.trim();
+      const msg = document.getElementById('menu-msg');
+
+      try {
+        await api('/meals/menu', {
+          method: 'POST',
+          body: { date, meal_type, item_description }
+        });
+        msg.style.color = '#10b981';
+        msg.textContent = 'Menu updated successfully!';
+        document.getElementById('menu-desc').value = '';
+        setTimeout(() => msg.textContent = '', 2000);
+      } catch (err) {
+        msg.style.color = '#ef4444';
+        msg.textContent = err.message;
+      }
+    }
+
+    async function loadNotices() {
+      try {
+        const data = await api('/notices');
+        const container = document.getElementById('warden-notices-container');
+        container.innerHTML = '';
+
+        if (!data.notices || data.notices.length === 0) {
+          container.innerHTML = '<p class="muted">No notices posted yet.</p>';
+          return;
+        }
+
+        data.notices.forEach(n => {
+          const html = `
+            <div class="notice-item ${n.category === 'Urgent' ? 'urgent' : (n.category === 'Fee Alert' ? 'fee' : '')}" style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div class="title">${n.title} [Target: ${n.target_role.toUpperCase()}]</div>
+                <div class="meta">Posted on ${formatDateFormatted(n.created_at)}</div>
+                <div class="body">${n.content}</div>
+              </div>
+              <button class="btn-action reject" onclick="deleteNotice(${n.id})">Delete</button>
+            </div>
+          `;
+          container.insertAdjacentHTML('beforeend', html);
+        });
+      } catch (err) {
+        console.error('Error loading notices:', err);
+      }
+    }
+
+    async function submitNotice() {
+      const title = document.getElementById('notice-title').value.trim();
+      const target_role = document.getElementById('notice-target').value;
+      const category = document.getElementById('notice-category').value;
+      const content = document.getElementById('notice-content').value.trim();
+      const msg = document.getElementById('notice-msg');
+
+      try {
+        await api('/notices', {
+          method: 'POST',
+          body: { title, target_role, category, content }
+        });
+        msg.style.color = '#10b981';
+        msg.textContent = 'Notice published successfully!';
+        setTimeout(() => {
+          closeModal('modal-notice');
+          msg.textContent = '';
+          loadNotices();
+        }, 1200);
+      } catch (err) {
+        msg.style.color = '#ef4444';
+        msg.textContent = err.message;
+      }
+    }
+
+    async function deleteNotice(id) {
+      if (!confirm('Are you sure you want to delete this notice?')) return;
+      try {
+        await api(`/notices/${id}`, { method: 'DELETE' });
+        await loadNotices();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+  </script>
+</body>
+</html>

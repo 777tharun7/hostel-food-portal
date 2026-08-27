@@ -1,0 +1,19 @@
+{
+  "name": "hostel-food-portal",
+  "version": "2.0.0",
+  "description": "HostelMate — Smart Meal & Leave Management System",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "cd backend && node server.js",
+    "install-all": "cd backend && pnpm install"
+  },
+  "keywords": [
+    "hostel",
+    "food-wastage",
+    "leave-management",
+    "parent-approval",
+    "warden-portal"
+  ],
+  "author": "",
+  "license": "ISC"
+}

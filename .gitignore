@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Environment Variables
+.env
+backend/.env
+
+# Database Files
+*.db
+*.db-journal
+*.db-wal
+backend/*.db*
+
+# Logs & OS Files
+*.log
+.DS_Store

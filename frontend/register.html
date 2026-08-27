@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — HostelMate</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="logo-badge">🥣</div>
+      <h1>Create HostelMate Account</h1>
+      <p>Select your role to get started</p>
+    </div>
+
+    <form onsubmit="event.preventDefault(); register();">
+      <div class="form-group">
+        <label>I am registering as a</label>
+        <select id="role" class="form-control" onchange="toggleFields()">
+          <option value="student">Student</option>
+          <option value="parent">Parent</option>
+          <option value="warden">Warden</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="name" class="form-control" placeholder="e.g. Arjun Kumar" required>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="email" class="form-control" placeholder="you@example.com" required>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+      </div>
+
+      <div id="studentFields">
+        <div class="form-group">
+          <label>Room Number</label>
+          <input type="text" id="room_no" class="form-control" placeholder="e.g. A-205">
+        </div>
+        <div class="form-group">
+          <label>Parent's Email Address (for automated approval linking)</label>
+          <input type="email" id="parent_email" class="form-control" placeholder="parent@example.com">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary-full">Complete Registration</button>
+      
+      <div id="msg" style="margin-top: 12px; text-align: center; font-size: 13px;"></div>
+    </form>
+
+    <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border-color); text-align: center; font-size: 13px; color: var(--text-muted);">
+      Already have an account? <a href="index.html" style="color: var(--student-primary); font-weight: 600;">Log In</a>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    function toggleFields() {
+      const role = document.getElementById('role').value;
+      document.getElementById('studentFields').style.display = role === 'student' ? 'block' : 'none';
+    }
+
+    async function register() {
+      const role = document.getElementById('role').value;
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const room_no = document.getElementById('room_no').value.trim();
+      const parent_email = document.getElementById('parent_email').value.trim();
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+
+      if (!name || !email || !password) {
+        msg.style.color = '#ef4444';
+        msg.textContent = 'Please fill in name, email, and password.';
+        return;
+      }
+
+      try {
+        const body = { name, email, password, role };
+        if (role === 'student') {
+          body.room_no = room_no || null;
+          if (parent_email) body.parent_email = parent_email;
+        }
+        const data = await api('/auth/register', { method: 'POST', body });
+        setSession(data.token, data.user);
+        window.location.href = `/${data.user.role}.html`;
+      } catch (err) {
+        msg.style.color = '#ef4444';
+        msg.textContent = err.message;
+      }
+    }
+  </script>
+</body>
+</html>
