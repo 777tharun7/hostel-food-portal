@@ -92,7 +92,7 @@
         }
         const data = await api('/auth/register', { method: 'POST', body });
         setSession(data.token, data.user);
-        window.location.href = `/${data.user.role}.html`;
+        window.location.href = `./${data.user.role}.html`;
       } catch (err) {
         msg.style.color = '#ef4444';
         msg.textContent = err.message;

@@ -47,7 +47,7 @@
   <script>
     const user = getUser();
     if (user && getToken()) {
-      window.location.href = `/${user.role}.html`;
+      window.location.href = `./${user.role}.html`;
     }
 
     async function login() {
@@ -58,7 +58,7 @@
       try {
         const data = await api('/auth/login', { method: 'POST', body: { email, password } });
         setSession(data.token, data.user);
-        window.location.href = `/${data.user.role}.html`;
+        window.location.href = `./${data.user.role}.html`;
       } catch (err) {
         msg.style.color = '#ef4444';
         msg.textContent = err.message;
