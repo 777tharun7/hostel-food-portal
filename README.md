@@ -8,9 +8,9 @@ A comprehensive, full-stack web application designed to eliminate hostel food wa
    - **Student Portal**: Daily Tiffin, Lunch, and Dinner opt-in/opt-out toggles, leave application with expected return time, Digital QR Security Pass, Complaint Box, and 30-day response history.
    - **Parent Portal**: Real-time meal status for linked children, attendance %, pending term fees status, leave approval queue (Approve / Reject buttons), online fee payment simulation, and activity stream.
    - **Warden Portal**: Hostel overview stats, **AI Food Demand Prediction & Donut Chart**, automated 10% safety buffer calculation, mess cost & food savings tracker, leave approval queue, **Students Currently Out** roster, notice publisher, and student complaint resolution queue.
-2. **AI Food Wastage & Cost Savings Engine**:
-   - Predicts exact meal demand based on attendance trends, active leave counts, and day-of-week historical opt-in rates.
-   - Calculates daily food saved (**22 kg**) and mess budget savings (**₹ 1,870**).
+2. **Food-Demand Estimation & Waste Dashboard**:
+   - Demonstrates meal-demand estimates using attendance, active leave counts, and day-of-week opt-in patterns.
+   - Figures shown in the demo (including **22 kg** food saved and **₹ 1,870** cost savings) are illustrative dashboard values, not independently measured or validated real-world outcomes.
 3. **Digital QR Security Pass System**:
    - Generates unique Digital Outing Passes (`🎫 HM-PASS-xxxx`) for approved leave requests.
 4. **Real-Time Notification Center 🔔**:
@@ -52,3 +52,11 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser.
 - **Student:** `student@example.com` / `password123`
 - **Parent:** `parent@example.com` / `password123`
 - **Warden:** `warden@example.com` / `password123`
+
+
+## Demo data and safety notes
+
+- Demo accounts listed below are intended for local demonstration with seed data only. Do not reuse these credentials in a public or production deployment.
+- The food-demand/savings figures are sample outputs; validate against real, permissioned attendance and meal opt-in data before reporting impact.
+- The payment flow is a simulator, not a real payment gateway.
+- Do not commit real student records, parent contact information, identity documents, credentials, or production database files.
